@@ -1,0 +1,15 @@
+[project]
+name = "done-backend"
+version = "1.0.0"
+description = "RESTful FastAPI backend for Done — Turn Goals Into Action"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
