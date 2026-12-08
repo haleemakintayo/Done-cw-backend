@@ -2,6 +2,8 @@
 
 from fastapi.testclient import TestClient
 
+from app.core.config import Settings
+
 
 def test_health_endpoint(client: TestClient) -> None:
     resp = client.get("/health")
@@ -94,3 +96,19 @@ def test_unauthenticated_access_rejected(client: TestClient) -> None:
     assert client.get("/api/v1/users/me").status_code == 401
     assert client.get("/api/v1/goals").status_code == 401
     assert client.get("/api/v1/tasks").status_code == 401
+
+
+def test_settings_normalizes_railway_database_url_and_cors() -> None:
+    s1 = Settings(
+        DATABASE_URL="postgres://user:pass@host:5432/done",
+        CORS_ORIGINS="https://done.vercel.app, http://localhost:3000",
+    )
+    assert s1.DATABASE_URL == "postgresql+psycopg://user:pass@host:5432/done"
+    assert s1.CORS_ORIGINS == ["https://done.vercel.app", "http://localhost:3000"]
+
+    s2 = Settings(
+        DATABASE_URL="postgresql://user:pass@host:5432/done",
+        CORS_ORIGINS='["https://done.vercel.app"]',
+    )
+    assert s2.DATABASE_URL == "postgresql+psycopg://user:pass@host:5432/done"
+    assert s2.CORS_ORIGINS == ["https://done.vercel.app"]

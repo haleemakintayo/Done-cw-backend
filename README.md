@@ -150,3 +150,4 @@ Tests run against an isolated in-memory SQLite database with the deterministic f
 - [**Architecture & Database Schema**](docs/ARCHITECTURE.md) — Folder layout, Mermaid ER diagram, JWT auth lifecycle, and SQLite → PostgreSQL migration guide.
 - [**REST API Contract Guide**](docs/API.md) — Complete endpoint reference with request/response payloads and status codes for Frontend & Android teams.
 - [**AI Integration & Handoff Guide**](docs/AI_INTEGRATION.md) — Guide for the AI Engineering team on `AIProvider`, Gemini Interactions API structured output, prompt customization, and fallback behavior.
+- [**Railway Deployment Guide**](docs/DEPLOYMENT.md) — Step-by-step guide to deploy with Railway, managed PostgreSQL, and Docker.
