@@ -17,10 +17,23 @@ def generate_invite_token() -> str:
     return secrets.token_urlsafe(24)
 
 
-def build_invite_url(token: str) -> str:
-    """Build the frontend shareable invite URL for a token."""
+_LOCAL_DEFAULTS = {"http://localhost:3000", "http://127.0.0.1:3000"}
+
+
+def build_invite_url(token: str, request_origin: str | None = None) -> str:
+    """Build the frontend shareable invite URL for a token.
+
+    Uses `FRONTEND_BASE_URL` when explicitly configured. If it is still at the
+    local development default and the request includes a valid `Origin` header,
+    falls back to that origin so deployed frontends work even before setting
+    `FRONTEND_BASE_URL`.
+    """
     settings = get_settings()
     base = settings.FRONTEND_BASE_URL.rstrip("/")
+    if base in _LOCAL_DEFAULTS and request_origin:
+        origin = request_origin.strip().rstrip("/")
+        if origin.startswith(("http://", "https://")):
+            base = origin
     return f"{base}/partners/accept?token={token}"
 
 

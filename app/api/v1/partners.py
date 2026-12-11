@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, Request, status
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DBSession
@@ -28,13 +28,15 @@ from app.services.partner_service import (
 router = APIRouter(prefix="/partners", tags=["Accountability Partners"])
 
 
-def _serialize_invite(invite: PartnerInvite) -> PartnerInviteResponse:
+def _serialize_invite(
+    invite: PartnerInvite, request_origin: str | None = None
+) -> PartnerInviteResponse:
     return PartnerInviteResponse(
         id=invite.id,
         inviter_id=invite.inviter_id,
         goal_id=invite.goal_id,
         token=invite.token,
-        invite_url=build_invite_url(invite.token),
+        invite_url=build_invite_url(invite.token, request_origin=request_origin),
         status=invite.status,
         expires_at=invite.expires_at,
         accepted_by_id=invite.accepted_by_id,
@@ -55,6 +57,7 @@ def _serialize_invite(invite: PartnerInvite) -> PartnerInviteResponse:
 )
 def create_partner_invite(
     payload: PartnerInviteCreate,
+    request: Request,
     current_user: CurrentUser,
     db: DBSession,
 ) -> PartnerInviteResponse:
@@ -80,7 +83,7 @@ def create_partner_invite(
     db.add(invite)
     db.commit()
     db.refresh(invite)
-    return _serialize_invite(invite)
+    return _serialize_invite(invite, request_origin=request.headers.get("origin"))
 
 
 @router.get(
@@ -89,6 +92,7 @@ def create_partner_invite(
     summary="List partner invites created by the current user",
 )
 def list_partner_invites(
+    request: Request,
     current_user: CurrentUser,
     db: DBSession,
 ) -> list[PartnerInviteResponse]:
@@ -97,7 +101,8 @@ def list_partner_invites(
         .where(PartnerInvite.inviter_id == current_user.id)
         .order_by(PartnerInvite.created_at.desc())
     ).all()
-    return [_serialize_invite(inv) for inv in invites]
+    origin = request.headers.get("origin")
+    return [_serialize_invite(inv, request_origin=origin) for inv in invites]
 
 
 @router.post(

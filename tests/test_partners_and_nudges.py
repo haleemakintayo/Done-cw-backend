@@ -94,3 +94,16 @@ def test_partner_invite_accept_shared_goals_and_nudges(
         "/api/v1/partners/nudges?unread_only=true", headers=auth_headers
     )
     assert len(unread_after.json()) == 0
+
+
+def test_partner_invite_uses_request_origin_when_frontend_url_is_default(
+    client: TestClient,
+    auth_headers: dict[str, str],
+) -> None:
+    headers = {**auth_headers, "Origin": "https://done-app.vercel.app"}
+    resp = client.post("/api/v1/partners/invite", headers=headers, json={})
+    assert resp.status_code == 201
+    invite = resp.json()
+    assert invite["invite_url"].startswith(
+        "https://done-app.vercel.app/partners/accept?token="
+    )
